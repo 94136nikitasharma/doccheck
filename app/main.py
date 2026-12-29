@@ -21,3 +21,13 @@ def read_pages(file: UploadFile):
 def upload_document(file:UploadFile):
     pages=read_pages(file)          
     return {"filename": file.filename, "total_pages": len(pages), "pages": pages}
+
+@app.post("/check")
+def check_document(file: UploadFile):
+    pages=read_pages(file)
+    problems=[]
+    for card in pages:
+        if "version" not in card["text"].lower():
+            problems.append({"page" : card["page"],"problem" : "Version is missing"})
+    return {"filename": file.filename, "problems": problems}
+
