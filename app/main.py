@@ -1,5 +1,6 @@
-from fastapi import FastAPI, UploadFile
+from fastapi import FastAPI, UploadFile, HTTPException
 from pypdf import PdfReader
+from pypdf.errors import PdfReadError
 app=FastAPI(title="Doc Check")
 @app.get("/health")
 def health_check():
@@ -7,7 +8,10 @@ def health_check():
 
 @app.post("/upload")
 def upload_document(file:UploadFile):
-    reader=PdfReader(file.file)
+    try:
+        reader=PdfReader(file.file)
+    except PdfReadError:
+        raise HTTPException(status_code=400,detail="Please upload a PDF file")
     total=len(reader.pages)
     pages=[]
     for number,page in enumerate(reader.pages,start=1):
