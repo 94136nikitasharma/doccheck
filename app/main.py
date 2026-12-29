@@ -26,8 +26,17 @@ def upload_document(file:UploadFile):
 def check_document(file: UploadFile):
     pages=read_pages(file)
     problems=[]
+    has_signature = False         
     for card in pages:
         if "version" not in card["text"].lower():
             problems.append({"page" : card["page"],"problem" : "Version is missing"})
+        if card["length"] < 50:
+            problems.append({"page": card["page"], "problem": "Page looks blank"})
+
+        if "signature" in card["text"].lower():
+            has_signature = True              
+    if not has_signature:                             
+        problems.append({"page": None, "problem": "No Signature Found"})
+    
     return {"filename": file.filename, "problems": problems}
 
